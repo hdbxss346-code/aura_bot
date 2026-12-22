@@ -71,7 +71,6 @@ def citation(m):
 
 @bot.message_handler(func=lambda m: True)
 def chat(m):
-    bot.reply_to(m, "Je réfléchis... 🤔")
     rep = ask_aura(m.from_user.id, m.text)
     bot.reply_to(m, rep)
 
