@@ -75,4 +75,15 @@ def chat(m):
     bot.reply_to(m, rep)
 
 print("AURA BOT SUPER INTELLIGENT en ligne")
-bot.infinity_polling()
+import time
+
+bot.remove_webhook()
+time.sleep(2)
+
+while True:
+    try:
+        print("Aura est en ligne...")
+        bot.infinity_polling(timeout=60, long_polling_timeout=60)
+    except Exception as e:
+        print(f"Erreur, je redémarre tout seul : {e}")
+        time.sleep(5)
