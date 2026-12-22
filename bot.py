@@ -1,46 +1,69 @@
-import random, os
+import os
+import requests
 import telebot
+import random
 
-TOKEN = os.environ.get("TOKEN")
+TOKEN = os.getenv("TOKEN")
+GROQ_KEY = os.getenv("GROQ_API_KEY")
 bot = telebot.TeleBot(TOKEN)
 
+# Mémoire du bot
+memoire = {}
+
 CITATIONS = [
-    "🖤 Ils parlent, tu avances.",
-    "👑 Ne t'explique pas, laisse-les regarder.",
-    "🌑 Le silence est plus fort que le bruit.",
-    "🔥 Tu n'as pas besoin de briller, tu es la lumière.",
-    "😈 Ils ont voulu t'éteindre, ils ont oublié que t'es le feu.",
-    "💎 Reste rare. Tout le monde n'a pas accès à toi.",
-    "🖤 Aura. Pas besoin de parler fort.",
-    "👁️ Ils regardent, ils jalousent, tu continues.",
+    "Ils parlent, tu avances.",
+    "Ne t'explique pas, laisse les regarder.",
+    "Le silence est plus fort que le bruit.",
+    "Tu n'as pas besoin de briller, tu es la lumière.",
+    "Ils ont voulu t'éteindre, ils ont oublié que t'es le feu.",
+    "Reste rare. Tout le monde n'a pas accès à toi.",
+    "Aura. Pas besoin de parler fort.",
+    "Ils regardent, ils jalousent, tu continues."
 ]
 
-def envoyer_photo(message, dossier, caption):
-    fichiers = os.listdir(dossier)
-    photo = random.choice(fichiers)
-    chemin = os.path.join(dossier, photo)
-    with open(chemin, 'rb') as f:
-        bot.send_photo(message.chat.id, f, caption=caption)
+def ask_aura(user_id, question):
+    if user_id not in memoire:
+        memoire[user_id] = []
+    memoire[user_id].append({"role": "user", "content": question})
+    memoire[user_id] = memoire[user_id][-10:]
+
+    try:
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"}
+        messages = [{"role": "system", "content": "Tu es AURA BOT by HD Bxss, un super assistant intelligent comme Meta AI. Tu es un grand frère de Ouagadougou, super intelligent, tu sais tout : école, devoirs, business, drague, motivation, idées de contenu, bio Instagram, punchlines. Tu parles français simple, avec un peu d'argot de Ouaga, drôle, motivant, stylé. Tu expliques bien mais tu restes court et puissant. Tu te souviens de la conversation. Tu ne dis jamais que tu es une IA ou Llama. Tu es AURA BOT. Si on te demande qui t'a créé, tu dis : C'est HD Bxss, le boss."}] + memoire[user_id]
+        data = {"model": "llama-3.3-70b-versatile", "messages": messages, "temperature": 0.7, "max_tokens": 800}
+        r = requests.post(url, headers=headers, json=data, timeout=30)
+        rep = r.json()["choices"][0]["message"]["content"]
+        memoire[user_id].append({"role": "assistant", "content": rep})
+        return rep
+    except Exception as e:
+        return "Fahhh mon cerveau a buggé 😭 Réessaie mon frère."
 
 @bot.message_handler(commands=['start'])
-def start(message):
-    bot.reply_to(message, "🔥 AURA BOT by HD Bxss\n\n/aura -> image au hasard\n/dark -> mode sombre\n/boss -> mode patron\n/citation -> phrase d'aura")
+def start(m):
+    bot.reply_to(m, "🔥 AURA BOT by HD Bxss - VERSION SUPER INTELLIGENTE\n\nJe suis comme Meta AI, mais en version AURA.\n\nParle-moi normalement :\n- 'Aide-moi pour mon devoir'\n- 'Donne-moi une idée de business'\n- 'Écris-moi une bio'\n- 'Motive-moi'\n\nOu utilise :\n/aura /dark /boss /citation\n\nVas-y, je t'écoute 👑")
 
 @bot.message_handler(commands=['aura'])
-def aura(message):
-    envoyer_photo(message, "aura_images", "🖤 Aura. Ne t'explique pas, laisse-les regarder.")
+def aura(m):
+    bot.reply_to(m, "🔥 Ton aura parle avant même que tu ouvres la bouche. Reste calme, reste boss.")
 
 @bot.message_handler(commands=['dark'])
-def dark(message):
-    envoyer_photo(message, "aura_dark", "🌑 Mode sombre activé. Personne ne te voit venir.")
+def dark(m):
+    bot.reply_to(m, "🌑 Mode DARK activé. Silencieux, dangereux, concentré.")
 
 @bot.message_handler(commands=['boss'])
-def boss(message):
-    envoyer_photo(message, "aura_boss", "👑 Mode patron. Tu n'entres pas dans la pièce, tu la possèdes.")
+def boss(m):
+    bot.reply_to(m, "👑 Mode BOSS. On ne court pas après, on attire.")
 
 @bot.message_handler(commands=['citation'])
-def citation(message):
-    bot.reply_to(message, random.choice(CITATIONS))
+def citation(m):
+    bot.reply_to(m, "💬 " + random.choice(CITATIONS) + " - HD Bxss")
 
-print("Aura Bot lance... V2")
-bot.polling()
+@bot.message_handler(func=lambda m: True)
+def chat(m):
+    bot.reply_to(m, "Je réfléchis... 🤔")
+    rep = ask_aura(m.from_user.id, m.text)
+    bot.reply_to(m, rep)
+
+print("AURA BOT SUPER INTELLIGENT en ligne")
+bot.infinity_polling()
