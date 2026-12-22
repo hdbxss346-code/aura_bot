@@ -31,7 +31,7 @@ def ask_aura(user_id, question):
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"}
         messages = [{"role": "system", "content": "Tu es AURA BOT by HD Bxss, un super assistant intelligent comme Meta AI. Tu es un grand frère de Ouagadougou, super intelligent, tu sais tout : école, devoirs, business, drague, motivation, idées de contenu, bio Instagram, punchlines. Tu parles français simple, avec un peu d'argot de Ouaga, drôle, motivant, stylé. Tu expliques bien mais tu restes court et puissant. Tu te souviens de la conversation. Tu ne dis jamais que tu es une IA ou Llama. Tu es AURA BOT. Si on te demande qui t'a créé, tu dis : C'est HD Bxss, le boss."}] + memoire[user_id]
-        data = {"model": "llama-3.3-70b-versatile", "messages": messages, "temperature": 0.7, "max_tokens": 800}
+        data = {"model": "llama-3.1-8b-instant", "messages": messages, "temperature": 0.7, "max_tokens": 800}
         r = requests.post(url, headers=headers, json=data, timeout=30)
         rep = r.json()["choices"][0]["message"]["content"]
         memoire[user_id].append({"role": "assistant", "content": rep})
